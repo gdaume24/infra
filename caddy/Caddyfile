@@ -1,7 +1,4 @@
-# Caddy obtient et renouvelle seul les certificats Let's Encrypt.
-{
-	email {$ACME_EMAIL}
-}
+# Caddy obtient et renouvelle seul les certificats Let's Encrypt (aucune config requise).
 
 (securite) {
 	encode zstd gzip

@@ -11,7 +11,7 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
-    env_file: .env            # DOMAIN, ACME_EMAIL
+    env_file: .env            # DOMAIN
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./caddy/sites:/etc/caddy/sites:ro
