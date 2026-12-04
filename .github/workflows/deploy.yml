@@ -39,4 +39,4 @@ jobs:
           rsync -az --delete --exclude '.git/' --exclude '.env' --exclude 'apps/*/.env' \
             ./ "${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}:/opt/stack/"
       - name: Relancer la stack
-        run: ssh "${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}" /opt/stack/scripts/deploy.sh
+        run: ssh "${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}" bash /opt/stack/scripts/deploy.sh

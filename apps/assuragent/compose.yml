@@ -5,14 +5,20 @@ services:
     image: ghcr.io/gdaume24/assuragent-backend:${ASSURAGENT_TAG:-latest}
     restart: unless-stopped
     env_file: ./.env          # secrets (clé LLM) : uniquement sur le serveur, jamais dans git
+    environment:
+      HF_HOME: /cache/hf                  # le modèle d'embeddings n'est téléchargé qu'une fois
+      FASTEMBED_CACHE_PATH: /cache/fastembed
+    volumes:
+      - models_cache:/cache
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 300s   # 1er démarrage : téléchargement du modèle (~3 min)
     deploy:
       resources:
-        limits: { memory: 1g }
+        limits: { memory: 1500m }
     networks:
       assuragent:
         aliases: [backend]    # nom attendu par le nginx du front
@@ -26,3 +32,6 @@ services:
 
 networks:
   assuragent:   # réseau privé : l'API n'est jamais exposée directement
+
+volumes:
+  models_cache:
