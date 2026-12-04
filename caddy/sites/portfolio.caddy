@@ -1,0 +1,9 @@
+# Domaine racine : le portfolio.
+# Tant que l'image du portfolio n'existe pas, Caddy sert une page d'attente.
+{$DOMAIN}, www.{$DOMAIN} {
+	import securite
+	root * /srv/placeholder
+	file_server
+	# Quand apps/portfolio est activé, remplacer les 2 lignes ci-dessus par :
+	# reverse_proxy portfolio:80
+}

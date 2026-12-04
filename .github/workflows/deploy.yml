@@ -1,0 +1,42 @@
+# Déploie la stack sur le VPS à chaque push sur main, ou à la demande (bouton "Run workflow").
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy   # jamais deux déploiements en parallèle
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Valider le compose
+        run: |
+          cp .env.example .env && cp apps/assuragent/.env.example apps/assuragent/.env
+          docker compose config --quiet
+      - name: Valider le Caddyfile
+        run: |
+          docker run --rm -e DOMAIN=example.com -e ACME_EMAIL=a@example.com \
+            -v "$PWD/caddy:/etc/caddy:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    if: vars.VPS_HOST != ''   # déploiement désactivé tant que le VPS n'est pas configuré
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clé SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ vars.VPS_HOST }}" >> ~/.ssh/known_hosts
+      - name: Envoyer les fichiers (les .env du serveur ne sont jamais touchés)
+        run: |
+          rsync -az --delete --exclude '.git/' --exclude '.env' --exclude 'apps/*/.env' \
+            ./ "${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}:/opt/stack/"
+      - name: Relancer la stack
+        run: ssh "${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}" /opt/stack/scripts/deploy.sh

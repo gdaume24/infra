@@ -1,0 +1,6 @@
+# Portfolio (Angular statique servi par nginx). Activer dans compose.yml une fois l'image publiée.
+services:
+  portfolio:
+    image: ghcr.io/gdaume24/portfolio:${PORTFOLIO_TAG:-latest}
+    restart: unless-stopped
+    networks: [edge]

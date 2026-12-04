@@ -1,0 +1,29 @@
+# Point d'entrée unique de la stack : `docker compose up -d`
+# Chaque application vit dans apps/<nom>/compose.yml et se branche sur le réseau "edge" de Caddy.
+name: stack
+
+include:
+  - apps/assuragent/compose.yml
+  # - apps/portfolio/compose.yml   # à décommenter quand l'image du portfolio existe
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    env_file: .env            # DOMAIN, ACME_EMAIL
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/sites:/etc/caddy/sites:ro
+      - ./placeholder:/srv/placeholder:ro
+      - caddy_data:/data      # certificats HTTPS (à ne jamais supprimer)
+      - caddy_config:/config
+    networks: [edge]
+
+networks:
+  edge:
+    name: edge
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,17 @@
+# Caddy obtient et renouvelle seul les certificats Let's Encrypt.
+{
+	email {$ACME_EMAIL}
+}
+
+(securite) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# Un fichier par site dans caddy/sites/
+import sites/*.caddy

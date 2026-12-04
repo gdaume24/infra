@@ -1,0 +1,4 @@
+assuragent.{$DOMAIN} {
+	import securite
+	reverse_proxy assuragent-web:80
+}
