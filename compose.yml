@@ -14,8 +14,7 @@ services:
     ports: ["80:80", "443:443", "443:443/udp"]
     env_file: .env            # DOMAIN
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./caddy/sites:/etc/caddy/sites:ro
+      - ./caddy:/etc/caddy:ro   # dossier entier : voit les fichiers remplacés par rsync
       - ./placeholder:/srv/placeholder:ro
       - caddy_data:/data      # certificats HTTPS (à ne jamais supprimer)
       - caddy_config:/config
