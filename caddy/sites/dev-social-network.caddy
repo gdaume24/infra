@@ -1,0 +1,4 @@
+devsocial.{$DOMAIN} {
+	import securite
+	reverse_proxy dsn-web:80
+}
