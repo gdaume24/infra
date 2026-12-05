@@ -1,0 +1,4 @@
+sante-mentale.{$DOMAIN} {
+	import securite
+	reverse_proxy sante-mentale-web:8501
+}
