@@ -1,4 +1,4 @@
-# Portfolio (Angular statique servi par nginx). Activer dans compose.yml une fois l'image publiée.
+# Portfolio : page statique servie par nginx (repo gdaume24/Portfolio_website).
 services:
   portfolio:
     image: ghcr.io/gdaume24/portfolio:${PORTFOLIO_TAG:-latest}
