@@ -5,6 +5,7 @@ name: stack
 include:
   - apps/assuragent/compose.yml
   - apps/sante-mentale/compose.yml
+  - apps/dev-social-network/compose.yml
   - apps/portfolio/compose.yml
 
 services:

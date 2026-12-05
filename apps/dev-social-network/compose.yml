@@ -1,0 +1,58 @@
+# Dev Social Network : réseau social pour développeurs (Spring Boot + Angular + MySQL).
+# Images construites par la CI du repo gdaume24/Dev-Social-Network.
+services:
+  dsn-db:
+    image: mysql:8.4.3
+    restart: unless-stopped
+    env_file: ./.env            # mots de passe : uniquement sur le serveur, jamais dans git
+    environment:
+      MYSQL_DATABASE: network
+    volumes:
+      - dsn_db:/var/lib/mysql   # données persistantes (comptes, articles)
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 10s
+      retries: 30
+      start_period: 60s
+    deploy:
+      resources:
+        limits: { memory: 600m }
+    networks: [dsn]
+
+  dsn-api:
+    image: ghcr.io/gdaume24/dev-social-network-backend:${DSN_TAG:-latest}
+    restart: unless-stopped
+    env_file: ./.env
+    environment:
+      MYSQL_URL: jdbc:mysql://dsn-db:3306/network
+      SERVER_FORWARD_HEADERS_STRATEGY: framework   # comprend qu'il est derrière un proxy HTTPS
+      JAVA_TOOL_OPTIONS: -Xmx384m
+      # Logs raisonnables en production (le code les met en TRACE/DEBUG pour le développement)
+      LOGGING_LEVEL_ROOT: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_ORM_JPA: INFO
+      LOGGING_LEVEL_ORG_HIBERNATE: WARN
+      LOGGING_LEVEL_ORG_APACHE_TOMCAT: INFO
+      SPRING_JPA_SHOW_SQL: "false"
+    depends_on:
+      dsn-db: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 600m }
+    networks:
+      dsn:
+        aliases: [backend]      # nom attendu par le nginx du front
+
+  dsn-web:
+    image: ghcr.io/gdaume24/dev-social-network-frontend:${DSN_TAG:-latest}
+    restart: unless-stopped
+    depends_on: [dsn-api]
+    networks: [dsn, edge]
+
+networks:
+  dsn:   # réseau privé : MySQL et l'API ne sont jamais exposés
+
+volumes:
+  dsn_db:
