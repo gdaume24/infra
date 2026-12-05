@@ -1,0 +1,41 @@
+# Santé mentale : projet de fin de formation IA (scikit-learn + FastAPI + Streamlit).
+# Une seule image (construite par la CI du repo gdaume24/AI-powered-mental-health-assessment), deux services.
+x-image: &image ghcr.io/gdaume24/mental-health-assessment:${SANTE_MENTALE_TAG:-latest}
+
+services:
+  sante-mentale-api:
+    image: *image
+    restart: unless-stopped
+    volumes:
+      - sante_mentale_db:/app/2. API/bdd_sqlite_predictions   # historique SQLite des prédictions
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits: { memory: 400m }
+    networks: [sante-mentale]   # privé : l'API n'est jamais exposée directement
+
+  sante-mentale-web:
+    image: *image
+    restart: unless-stopped
+    command: ["streamlit", "run", "3. UI app/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true"]
+    environment:
+      API_BASE_URL: http://sante-mentale-api:8000
+      DEMO_MODE: "true"         # démo publique : pas d'écran de connexion
+    volumes:
+      - sante_mentale_db:/app/2. API/bdd_sqlite_predictions
+    depends_on:
+      sante-mentale-api: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 400m }
+    networks: [sante-mentale, edge]
+
+networks:
+  sante-mentale:
+
+volumes:
+  sante_mentale_db:

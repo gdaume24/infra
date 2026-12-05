@@ -6,8 +6,10 @@ Tous mes projets tournent sur un seul VPS, décrit entièrement dans ce repo :
 ```
 Internet ──► Caddy (HTTPS automatique, Let's Encrypt)
                ├── mondomaine.fr              ──► portfolio
-               └── assuragent.mondomaine.fr   ──► AssurAgent (Angular + nginx)
-                                                     └── réseau privé ──► API FastAPI (RAG + agent)
+               ├── assuragent.mondomaine.fr   ──► AssurAgent (Angular + nginx)
+               │                                     └── réseau privé ──► API FastAPI (RAG + agent)
+               └── sante-mentale.mondomaine.fr ──► Santé mentale (Streamlit)
+                                                     └── réseau privé ──► API FastAPI (scikit-learn)
 ```
 
 | Brique | Rôle |

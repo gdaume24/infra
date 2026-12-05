@@ -4,6 +4,7 @@ name: stack
 
 include:
   - apps/assuragent/compose.yml
+  - apps/sante-mentale/compose.yml
   # - apps/portfolio/compose.yml   # à décommenter quand l'image du portfolio existe
 
 services:
